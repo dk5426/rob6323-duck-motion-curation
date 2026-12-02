@@ -1,0 +1,32 @@
+[
+ {
+  "name": "x1_A_s0",
+  "clips": "open-duck-curation/data/clips_x1/A.json",
+  "seed": 0
+ },
+ {
+  "name": "x1_V_s0",
+  "clips": "open-duck-curation/data/clips_x1/V.json",
+  "seed": 0
+ },
+ {
+  "name": "x1_D_s0",
+  "clips": "open-duck-curation/data/clips_x1/D.json",
+  "seed": 0
+ },
+ {
+  "name": "x1_A_s1",
+  "clips": "open-duck-curation/data/clips_x1/A.json",
+  "seed": 1
+ },
+ {
+  "name": "x1_V_s1",
+  "clips": "open-duck-curation/data/clips_x1/V.json",
+  "seed": 1
+ },
+ {
+  "name": "x1_D_s1",
+  "clips": "open-duck-curation/data/clips_x1/D.json",
+  "seed": 1
+ }
+]
