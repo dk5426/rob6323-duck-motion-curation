@@ -11,7 +11,7 @@ others of the same type. Motion selection is performed early in training, and th
 selected library. All experiments are on a simulated [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini) in
 MuJoCo Playground, trained with PPO.
 
-- **Second preliminary report:** to be added; the preliminary report of 20 November is in [`report/`](report/)
+- **Second preliminary report:** [`report/second_report.pdf`](report/second_report.pdf)
 - **Motion libraries:** [`data/`](data/), described in [`DATASET.md`](DATASET.md)
 - **Code to rerun the experiments:** [`code/`](code/)
 - **Results** behind the figures: [`results/`](results/); figures: [`figures/`](figures/)
@@ -169,7 +169,7 @@ unavoidable error U.
 
 | Folder | Contents |
 |---|---|
-| `report/` | the preliminary report of 20 November; the second preliminary report will be added here |
+| `report/` | the second preliminary report, and the preliminary report of 20 November |
 | `data/` | the motion libraries of Experiment 1, Experiment 2 and the 632-motion ratio arm ([`DATASET.md`](DATASET.md)) |
 | `gifs/` | animations of feasible and infeasible motions |
 | `figures/` | the figures above, as PDF and PNG |
