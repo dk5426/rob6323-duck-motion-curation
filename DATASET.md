@@ -22,6 +22,11 @@ Infeasible motions are made in two ways:
   raised in frequency and/or size in the same three ways: deep squat, lunge, high knee, straddle, knees in and out, toe
   rock.
 
+- **Dynamically infeasible motions (Experiment 3)** respect the joint limits (U at most 0.10 rad) but cannot be
+  performed: the base pushed 7 to 25 cm over the feet and held (`shove`), a foot held up for 2 to 3 s without shifting
+  the weight (`one_foot`), or a hop that needs more take-off speed than the legs give at the servo speed limit
+  (`takeoff`). Each one fails a simulated hold or take-off check, recorded in its `feasibility` entry.
+
 The 15 GIFs in [`gifs/`](gifs/) show them: each motion type with a feasible motion next to its three infeasible
 versions, and one GIF with the six new families. They are kinematic replays of the references, not simulations.
 
@@ -37,8 +42,9 @@ hop, dance, headbang, twist (inverse kinematics and keyframes).
 | [`data/experiment1`](data/experiment1) | Experiment 1 | **A**: 84 feasible (6 per type); **V**: A + 162 variations; **D**: A + 162 new-family motions; 3 levels of U (0.1, 0.2, 0.4) | 618 |
 | [`data/experiment2`](data/experiment2) | Experiment 2, ratio study (84, 162, 324) | **V**: A + 324 variations at 6 levels (0.1, 0.15, 0.2, 0.25, 0.3, 0.4) | 1,266 |
 | [`data/ratio_632`](data/ratio_632) | ratio study (632) | **V**: A + 632 variations at the same 6 levels | 2,222 |
+| [`data/experiment3`](data/experiment3) | Experiment 3 | **B**: A + 162 dynamically infeasible (78 shove, 72 one foot, 12 take-off) | 456 |
 
-All three libraries share the same 84 feasible training motions (`A.json`) and the same **210 evaluation motions**
+All four libraries share the same 84 feasible training motions (`A.json`) and the same **210 evaluation motions**
 (`eval.json`: 42 `val` + 168 `test`, 15 per type, all feasible), which are never trained on. Some evaluation motions are
 close to training motions. `D.json` in `experiment2` and `ratio_632` lists larger new-family libraries that the report
 does not use.
@@ -60,8 +66,10 @@ Each library folder holds:
 - `manifest.json`: per motion `id`, `category` (type), `split` (`train`, `val`, `test`), `generator` (`gait`, `ik`,
   `keyframed`, `versions` for variations, `different` for new families), `length`, `index`, `u`, `u_range`, `u_speed`;
   for infeasible motions also `kind`, `level` and `derived_from` (the feasible motion a variation was made from).
-- `A.json`, `V.json`, `D.json`: the training lists; `eval.json`: the evaluation list; `groups.json`: the motions of each
-  group (`good`, and each source, kind and level of the infeasible ones, e.g. `versions_fast_0.1`).
+- `A.json`, `V.json`, `D.json` (`B.json` in `experiment3`): the training lists; `eval.json`: the evaluation list; `groups.json`: the motions of each
+  group (`good`, and each source, kind and level of the infeasible ones, e.g. `versions_fast_0.1`). `experiment3` also
+  holds the selections of the three physics checks used as baselines (`phys_strict.json`, `phys_cal.json`,
+  `phys_within.json`); its manifest stores `contaminant` (kind) and `derived_from` for each infeasible motion.
 
 [`load_clips.py`](load_clips.py) loads a library (`python load_clips.py data/experiment2` for a summary,
 `python load_clips.py data/experiment2 <id>` for one motion).

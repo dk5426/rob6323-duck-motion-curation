@@ -21,6 +21,8 @@ delay) with a trained checkpoint, deterministic actions, every requested clip fr
   score_v3     score_v2 plus tilt_err / tau_tilt per frame, same fall rule (judging only)
   score_v4     score_v3 with every frame capped at E_FAIL before the fall rule, so falling never scores better than
                staying up (score_v3 is not monotone: a drifting clip can average above E_FAIL; pipeline v4 audit)
+  score_v5     score_v4 plus height error / tau_h per frame before the cap: the selection score of Experiment 3
+               (base position, heading, tilt and height errors added); Experiments 1 and 2 select on score
   score_alive  legs_rms / tau_dof + keypoints / tau_key over the frames played only: tracking quality with the falls
                taken out (the falls are in completion / falls)
   action_rate  mean over the frames played of sum((a_t - a_{t-1})^2) of the policy action (training cost term, unscaled)
@@ -61,6 +63,7 @@ from playground.open_duck_mini_v2 import tracking  # noqa: E402
 
 TAU_DOF, TAU_KEY, E_FAIL = 0.10, 0.02, 3.0
 TAU_POS, TAU_YAW, TAU_TILT = 0.05, 0.2, 0.1  # m, rad, rad
+TAU_H = 0.02  # m, base height (score_v5), the keypoint tolerance
 PUSH_T = 1.5  # s, P.7
 
 
@@ -197,6 +200,8 @@ def evaluate(ckpt, ids, rollouts, seed=0, push=0.0, friction=1.0, dr=False, push
     run = jax.jit(lambda st: jax.lax.scan(one_step, (st, jp.ones(n * rollouts), jax.random.PRNGKey(seed + 1)), jp.arange(T - 1))[1])
     rec = jax.tree_util.tree_map(np.asarray, run(st))  # (T-1, n*R)
     L = np.asarray(env._ref_len)[np.asarray(clips)] - 1
+    if os.environ.get("EVAL_DUMP"):  # per-frame base height, for x3_h95.py
+        np.savez(os.environ["EVAL_DUMP"], z=rec["z"], alive=rec["alive"], ref_z=ref_z, clips=np.asarray(clips), L=L, ids=np.array(ids))
     out = {}
     for ci, cid in enumerate(ids):
         sel = np.where(np.asarray(clips) == ci)[0]
@@ -223,12 +228,13 @@ def evaluate(ckpt, ids, rollouts, seed=0, push=0.0, friction=1.0, dr=False, push
             e2 = e + e_pos / TAU_POS + e_yaw / TAU_YAW
             e3 = e2 + e_tilt / TAU_TILT
             e4 = np.minimum(e3, E_FAIL)
-            e, e2, e3, e4 = (np.where(alive, x, E_FAIL) for x in (e, e2, e3, e4))
+            e5 = np.minimum(e3 + e_h / TAU_H, E_FAIL)
+            e, e2, e3, e4, e5 = (np.where(alive, x, E_FAIL) for x in (e, e2, e3, e4, e5))
             if fell:  # the fall step itself and everything after it
-                for x in (e, e2, e3, e4):
+                for x in (e, e2, e3, e4, e5):
                     x[max(played - 1, 0):] = E_FAIL
             per.append(dict(completion=played / Lr, fell=fell, score=float(e.mean()), score_v2=float(e2.mean()),
-                            score_v3=float(e3.mean()), score_v4=float(e4.mean()), tilt_err=float(e_tilt[alive].mean()) if played else float("nan"),
+                            score_v3=float(e3.mean()), score_v4=float(e4.mean()), score_v5=float(e5.mean()), tilt_err=float(e_tilt[alive].mean()) if played else float("nan"),
                             pos_err=float(e_pos[alive].mean()) if played else float("nan"),
                             yaw_err=float(e_yaw[alive].mean()) if played else float("nan"),
                             **{k.split("/")[-1]: float(rec[k][:Lr, r][alive].mean()) if played else float("nan")
@@ -268,7 +274,7 @@ def main():
               f"{100 * r['keypoints']:6.2f} {r['lin_vel']:6.3f} {r['yaw_rate']:6.3f} "
               f"{100 * r['pos_err']:6.2f} {r['yaw_err']:6.3f} {r['tilt_err']:6.3f} {r['score']:6.2f} {r['score_v2']:6.2f} {r['score_v3']:6.2f}")
     json.dump({"ckpt": "/".join(os.path.abspath(a.ckpt).split("/")[-2:]), "tau_dof": TAU_DOF, "tau_key": TAU_KEY, "e_fail": E_FAIL,
-               "tau_pos": TAU_POS, "tau_yaw": TAU_YAW, "tau_tilt": TAU_TILT,
+               "tau_pos": TAU_POS, "tau_yaw": TAU_YAW, "tau_tilt": TAU_TILT, "tau_h": TAU_H,
                "rollouts": a.rollouts, "push_m_s": a.push, "push_frame": a.push_frame, "friction_scale": a.friction, "dr": a.dr,
                "tracking_overrides": json.loads(os.environ.get("TRACKING_OVERRIDES", "{}")), "clips": res}, open(a.out, "w"), indent=1)
     print("wrote", a.out)
