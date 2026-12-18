@@ -16,6 +16,14 @@ separate them from feasible motions. All experiments are on a simulated
 - **Code to rerun everything:** [`code/`](code/) ([`code/README.md`](code/README.md))
 - **Results** behind every table and figure: [`results/`](results/); figures: [`figures/`](figures/)
 
+## Hardware run
+
+The real Open Duck Mini v2 with a policy trained on a curated library (left) and on the non-curated library (right),
+side by side in real time: turn in place, standing, forward walk and side step.
+[Full video (MP4, 30 s)](videos/hardware_curated_vs_noncurated.mp4)
+
+[![Hardware run: curated (left) and non-curated (right)](gifs/hardware_run.gif)](videos/hardware_curated_vs_noncurated.mp4)
+
 ## Feasible and infeasible motions
 
 A motion is **kinematically infeasible** when its unavoidable error U, the smallest largest joint error any controller
@@ -202,7 +210,8 @@ unavoidable error U.
 |---|---|
 | `report/` | the final report, and the two preliminary reports |
 | `data/` | the motion libraries of Experiments 1, 2 and 3 and the 632-motion contamination level ([`DATASET.md`](DATASET.md)) |
-| `gifs/` | animations of feasible and infeasible motions |
+| `gifs/` | animations of feasible and infeasible motions, and a preview of the hardware run |
+| `videos/` | the hardware run, curated and non-curated side by side |
 | `figures/` | the report's figures, as PDF and PNG |
 | `results/` | per-seed results behind every table and figure |
 | `code/` | training, scoring, selection, evaluation and analysis scripts, and our patches to Open_Duck_Playground ([`code/README.md`](code/README.md)) |
