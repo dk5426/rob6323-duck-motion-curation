@@ -8,7 +8,8 @@ poorly tracked motions can help, but it may also remove feasible motions that ar
 **type-normalised** curation method that compares each motion's tracking error only with motions of the same type. The
 selection is made early in training and the same policy keeps training on the selected library. We study two selection
 rules: a **fixed count** (keep K motions) and a **threshold** within each type that needs no count. Which one works better
-depends on how the infeasible motions are spread across motion types. All experiments are on a simulated
+appears to depend on how the infeasible motions are spread across motion types and how clearly their tracking errors
+separate them from feasible motions. All experiments are on a simulated
 [Open Duck Mini v2](https://github.com/apirrone/Open_Duck_Mini) in MuJoCo Playground.
 
 - **Motion libraries:** [`data/`](data/), described in [`DATASET.md`](DATASET.md)
@@ -65,7 +66,19 @@ each method continues the same policy on its selection to 64.9M steps.
 
 ![Experiment 2: steps to 0.9 coverage, and coverage after the selection](figures/experiment2.png)
 
-<img src="figures/experiment2_by_type.png" width="480" alt="Skill by motion type for every method">
+Skill by motion type at 64.9M steps (mean of three seeds; best selection in bold, oracle excluded):
+
+| Method | Walk forward | Walk back | Side step | Turn in place | Walk and turn | Locomotion | Other 9 types |
+|---|---|---|---|---|---|---|---|
+| Oracle | 0.82 | 0.83 | 0.81 | 0.70 | 0.82 | 0.80 | 0.82 |
+| Ours, keep 84 | **0.82** | **0.83** | **0.81** | **0.68** | **0.82** | **0.79** | 0.81 |
+| Ours, threshold | 0.81 | 0.72 | 0.74 | 0.51 | 0.81 | 0.72 | 0.81 |
+| Open-loop | **0.82** | 0.82 | 0.77 | 0.67 | **0.82** | 0.78 | 0.80 |
+| Full library | 0.79 | 0.52 | 0.64 | 0.37 | 0.73 | 0.61 | 0.81 |
+| Random | 0.49 | 0.46 | 0.69 | 0.29 | 0.34 | 0.45 | 0.77 |
+| Raw error | 0.28 | 0.20 | 0.21 | 0.17 | 0.24 | 0.22 | **0.82** |
+
+Raw error keeps the easy motions and drops the hard but feasible locomotion types.
 
 **Level of contamination.** Mean steps to 0.9 coverage with 84 to 632 infeasible variations:
 
@@ -78,8 +91,9 @@ each method continues the same policy on its selection to 64.9M steps.
 | Full library | 43.6 | 49.3 | >61 | never |
 | Raw error | 34.7 | 40.8 | never | never |
 
-Every type is equally contaminated here, so the fixed count works best; the threshold keeps every feasible motion but
-also mildly infeasible variations that are tracked almost as well as their source.
+Every type contains added variants here (50% of hops up to 87% of twists), and the fixed count works best; the
+threshold keeps every feasible motion but also mildly infeasible variations that are tracked almost as well as their
+source. Raw error beats the full library with 84 and 162 infeasible variations but never reaches 0.9 from 324 on.
 
 **FastSAC.** FastSAC learns much faster than PPO, so it selects at the same coverage as PPO (after 1.1 to 1.6M steps)
 and continues to 25.2M steps:
@@ -112,8 +126,10 @@ baselines without a policy are physics checks of the reference (balance margin, 
 | Random | 84 | 19-26 | 0.724 | 45.1, 49.0, never |
 | Raw error | 84 | 63-64 | 0.748 | 54.5 (48.7-64.9) |
 
-Here the walking types contain almost no infeasible motions, so a fixed count removes feasible walking motions, while
-the threshold keeps all of them.
+Here the walking, turning and side-step types contain few or no infeasible motions (0 to 3 each), so a fixed count
+removes feasible walking motions, while the threshold keeps all of them. The fixed count, raw error and the ranked
+physics check keep similar numbers of feasible motions (62 to 65) yet need 47.8M, 54.5M and 39.4M steps: which motions
+are kept matters, not only how many are feasible.
 
 <img src="figures/experiment3.png" width="480" alt="Experiment 3: steps to 0.9 coverage per method">
 

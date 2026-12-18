@@ -23,7 +23,7 @@ Infeasible motions are made in two ways:
   rock.
 
 - **Dynamically infeasible motions (Experiment 3)** respect the joint limits (U at most 0.10 rad) but cannot be
-  performed: the base pushed 7 to 25 cm over the feet and held (`shove`), a foot held up for 2 to 3 s without shifting
+  performed: the base pushed 7 to 14 cm over the feet and held (`shove`), a foot held up for 2 to 3 s without shifting
   the weight (`one_foot`), or a hop that needs more take-off speed than the legs give at the servo speed limit
   (`takeoff`). Each one fails a simulated hold or take-off check, recorded in its `feasibility` entry.
 

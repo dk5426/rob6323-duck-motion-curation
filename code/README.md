@@ -33,7 +33,7 @@ on through `TRACKING_OVERRIDES`. The earlier patches pin dependencies and add ta
 | `experiments/x3_*` | Experiment 3 (dynamically infeasible motions) |
 | `experiments/fsac_*` | FastSAC with the selection at PPO's coverage |
 | `learners/` | FastSAC (ported from Holosoma) and the entry point that continues a saved FastSAC policy |
-| `analysis/` | the tables (`x1b_table.py`, `x2_phase1_an.py`, `x2_ratio_an.py`), the figures (`fig_*.py`) and the motion GIFs |
+| `analysis/` | the summaries (`x1b_table.py`, `x2_phase1_an.py`, `x2_ratio_an.py`), the figures (`fig_*.py`), the skill-by-type table (`table_types.py`) and the motion GIFs |
 
 Internal arm names: `perfect` = Oracle, `everything` = Full library, `random` = Random. Fixed count, threshold and raw
 error are `within_policy`, `thr_policy`, `raw_policy` in Experiment 2, `within_v5`, `thr_v5`, `raw_v5` in Experiment 3
@@ -66,8 +66,8 @@ scored checkpoint about 1 minute.
 
 ## Figures
 
-`cd code/analysis` and run `python3 fig_x1.py out.pdf`, `fig_main.py`, `fig_types.py` or `fig_x3.py` the same way.
-They read `results/` and need matplotlib only.
+`cd code/analysis` and run `python3 fig_x1.py out.pdf`, `fig_main.py` or `fig_x3.py` the same way; `python3
+table_types.py` prints the skill-by-type table. They read `results/` and need matplotlib only.
 
 The motion generators (gait generation, inverse kinematics, keyframes, the infeasible versions) are in the project's
 working repository, [open-duck-curation](https://github.com/dk5426/open-duck-curation) (`curation/clips/`); this
